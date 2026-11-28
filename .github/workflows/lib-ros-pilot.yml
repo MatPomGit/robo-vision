@@ -24,4 +24,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install --no-deps -r requirements-lib-ros.txt
+      - name: Confirm installed library commit
+        run: |
+          python - <<'PY'
+          import json
+          from importlib.metadata import distribution
+          from pathlib import Path
+          expected = Path("requirements-lib-ros.txt").read_text().strip().split("@")[-1]
+          actual = json.loads(distribution("lib-ros").read_text("direct_url.json"))["vcs_info"]["commit_id"]
+          assert actual == expected, (actual, expected)
+          print("lib-ros commit:", actual)
+          PY
       - run: python tools/lib_ros_probe.py --self-test
